@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance - Cardiovascular Disease Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .model-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-top: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .model-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-name {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-value.excellent {
+            color: #28a745;
+        }
+
+        .metric-value.good {
+            color: #17a2b8;
+        }
+
+        .metric-value.fair {
+            color: #ffc107;
+        }
+
+        .best-model {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .best-model h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .best-model p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .rank {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 {
+            background: #FFD700;
+        }
+
+        .rank-2 {
+            background: #C0C0C0;
+        }
+
+        .rank-3 {
+            background: #CD7F32;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+            .comparison-table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Model Performance Dashboard</h1>
+            <p>Comprehensive Evaluation of 9 Machine Learning Models</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3>📊 About This System</h3>
+                <p>Our cardiovascular disease prediction system employs an ensemble of 9 advanced machine learning models, including traditional ML algorithms (XGBoost, LightGBM, CatBoost, MLP, TabNet) and deep learning models (DNN, CNN-LSTM), combined through meta-learning and stacking techniques.</p>
+            </div>
+
+            {% if results %}
+            <!-- Best Model Highlight -->
+            {% set best_model = results.items()|selectattr('1.accuracy')|max(attribute='1.accuracy') %}
+            <div class="best-model">
+                <h2>🏆 Best Performing Model</h2>
+                <p style="font-size: 1.5em; margin: 10px 0;">{{ best_model[0] }}</p>
+                <p>Accuracy: {{ (best_model[1].accuracy * 100)|round(2) }}%</p>
+            </div>
+
+            <!-- Model Cards -->
+            <h2 style="margin-bottom: 20px; color: #667eea;">Individual Model Performance</h2>
+            <div class="models-grid">
+                {% for model_name, metrics in results.items() %}
+                <div class="model-card">
+                    <h3>{{ model_name }}</h3>
+                    <div class="metric">
+                        <span class="metric-name">Accuracy</span>
+                        <span class="metric-value {% if metrics.accuracy > 0.75 %}excellent{% elif metrics.accuracy > 0.70 %}good{% else %}fair{% endif %}">
+                            {{ (metrics.accuracy * 100)|round(2) }}%
+                        </span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-name">Precision</span>
+                        <span class="metric-value">{{ (metrics.precision * 100)|round(2) }}%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-name">Recall</span>
+                        <span class="metric-value">{{ (metrics.recall * 100)|round(2) }}%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-name">F1-Score</span>
+                        <span class="metric-value">{{ (metrics.f1_score * 100)|round(2) }}%</span>
+                    </div>
+                    {% if metrics.roc_auc %}
+                    <div class="metric">
+                        <span class="metric-name">ROC-AUC</span>
+                        <span class="metric-value">{{ (metrics.roc_auc * 100)|round(2) }}%</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Comparison Table -->
+            <h2 style="margin-bottom: 20px; color: #667eea;">Model Comparison Table</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for model_name, metrics in results.items()|sort(attribute='1.accuracy', reverse=True) %}
+                    <tr>
+                        <td>
+                            {% if loop.index <= 3 %}
+                            <span class="rank rank-{{ loop.index }}">{{ loop.index }}</span>
+                            {% else %}
+                            {{ loop.index }}
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ model_name }}</strong></td>
+                        <td>{{ (metrics.accuracy * 100)|round(2) }}%</td>
+                        <td>{{ (metrics.precision * 100)|round(2) }}%</td>
+                        <td>{{ (metrics.recall * 100)|round(2) }}%</td>
+                        <td>{{ (metrics.f1_score * 100)|round(2) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <div class="info-box" style="background: #fff3cd; border-left-color: #ffc107;">
+                <h3>⚠️ No Model Data Available</h3>
+                <p>Please run the training script (<code>train_cardio_ensemble.py</code>) to generate model performance metrics.</p>
+            </div>
+            {% endif %}
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="/" class="btn">🏠 Back to Prediction</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

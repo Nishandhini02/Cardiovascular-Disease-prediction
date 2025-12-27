@@ -1,0 +1,32 @@
+{
+    "dataset_info": {
+        "total_records": 68650,
+        "train_size": 54920,
+        "test_size": 13730,
+        "num_features": 12,
+        "target_distribution": {
+            "class_0": 6936,
+            "class_1": 6794
+        }
+    },
+    "training_info": {
+        "date": "2025-10-29 16:28:43",
+        "total_models": 11,
+        "base_models": 7,
+        "ensemble_models": 4
+    },
+    "best_models": {
+        "best_accuracy": {
+            "model": "Simple-Voting",
+            "value": 0.7351
+        },
+        "best_f1": {
+            "model": "CNN-LSTM",
+            "value": 0.7199
+        },
+        "best_roc_auc": {
+            "model": "Simple-Voting",
+            "value": 0.7993
+        }
+    }
+}

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - Cardiovascular Disease Risk</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .risk-alert {
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+            border: 3px solid #28a745;
+        }
+
+        .risk-moderate {
+            background: #fff3cd;
+            color: #856404;
+            border: 3px solid #ffc107;
+        }
+
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+            border: 3px solid #dc3545;
+        }
+
+        .risk-very-high {
+            background: #f8d7da;
+            color: #721c24;
+            border: 3px solid #bd2130;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .patient-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .summary-card h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .summary-card p {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .model-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #6c757d;
+        }
+
+        .model-card.positive {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .model-card.negative {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .model-card h3 {
+            font-size: 1em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .probability-bar {
+            width: 100%;
+            height: 25px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .advice-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .advice-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .advice-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .advice-list li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .advice-list li.critical {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .advice-list li.warning {
+            border-left-color: #ffc107;
+            background: #fffef5;
+        }
+
+        .advice-list li.success {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        @media print {
+            .buttons { display: none; }
+            body { background: white; }
+            .container { box-shadow: none; }
+        }
+
+        @media (max-width: 768px) {
+            .content { padding: 20px; }
+            .models-grid { grid-template-columns: 1fr; }
+            .buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🫀 Cardiovascular Disease Risk Assessment</h1>
+            <p>Comprehensive Analysis Results</p>
+        </div>
+
+        <div class="content">
+            <!-- Risk Alert -->
+            <div class="risk-alert risk-{{ risk_level.lower().replace(' ', '-') }}">
+                {% if final_prediction == 1 %}
+                    ⚠️ POSITIVE PREDICTION - Risk Level: {{ risk_level }} ({{ (final_probability * 100)|round(1) }}% confidence)
+                {% else %}
+                    ✅ NEGATIVE PREDICTION - Risk Level: {{ risk_level }} ({{ ((1 - final_probability) * 100)|round(1) }}% confidence)
+                {% endif %}
+            </div>
+
+            <!-- Patient Summary -->
+            <div class="section">
+                <h2>📊 Patient Summary</h2>
+                <div class="patient-summary">
+                    <div class="summary-card">
+                        <h3>Age</h3>
+                        <p>{{ patient_data.age }} years</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Gender</h3>
+                        <p>{{ patient_data.gender }}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>BMI</h3>
+                        <p>{{ bmi|round(1) }} ({{ bmi_category }})</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Blood Pressure</h3>
+                        <p>{{ patient_data.ap_hi }}/{{ patient_data.ap_lo }}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Height</h3>
+                        <p>{{ patient_data.height }} cm</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Weight</h3>
+                        <p>{{ patient_data.weight }} kg</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Predictions -->
+            <div class="section">
+                <h2>🤖 AI Model Predictions (9 Advanced Models)</h2>
+                <div class="models-grid">
+                    {% for model_name, result in predictions.items() %}
+                    <div class="model-card {% if result.prediction == 1 %}positive{% else %}negative{% endif %}">
+                        <h3>{{ model_name }}</h3>
+                        <p style="margin: 5px 0;">
+                            {% if result.prediction == 1 %}
+                                ❌ Positive
+                            {% else %}
+                                ✅ Negative
+                            {% endif %}
+                        </p>
+                        <div class="probability-bar">
+                            <div class="probability-fill" style="width: {{ (result.probability * 100)|round }}%">
+                                {{ (result.probability * 100)|round(1) }}%
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Health Advice -->
+            <div class="section">
+                <h2>💡 Personalized Health Recommendations</h2>
+                
+                {% if health_advice.warning_signs %}
+                <div class="advice-section">
+                    <h3>⚠️ Warning Signs - Seek Immediate Attention</h3>
+                    <ul class="advice-list">
+                        {% for advice in health_advice.warning_signs %}
+                        <li class="critical">{{ advice }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="advice-section">
+                    <h3>🏥 Medical Recommendations</h3>
+                    <ul class="advice-list">
+                        {% for advice in health_advice.medical %}
+                        <li class="{% if '🚨' in advice %}critical{% elif '⚠️' in advice %}warning{% else %}success{% endif %}">
+                            {{ advice }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="advice-section">
+                    <h3>🥗 Diet & Nutrition</h3>
+                    <ul class="advice-list">
+                        {% for advice in health_advice.diet %}
+                        <li>{{ advice }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="advice-section">
+                    <h3>🏃 Exercise & Physical Activity</h3>
+                    <ul class="advice-list">
+                        {% for advice in health_advice.exercise %}
+                        <li>{{ advice }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="advice-section">
+                    <h3>🌟 Lifestyle Modifications</h3>
+                    <ul class="advice-list">
+                        {% for advice in health_advice.lifestyle %}
+                        <li class="{% if '🚨' in advice %}critical{% elif '⚠️' in advice %}warning{% else %}success{% endif %}">
+                            {{ advice }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="buttons">
+                <a href="/" class="btn btn-primary">🔄 New Prediction</a>
+                <button onclick="window.print()" class="btn btn-secondary">🖨️ Print Report</button>
+                <a href="/models" class="btn btn-secondary">📊 View Model Info</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
